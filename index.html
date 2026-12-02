@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آب‌وهوای شهر من</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <h1 class="page__title">آب‌وهوای شهر من</h1>
+    <p class="page__subtitle">نام شهر را وارد کنید تا آب‌وهوای فعلی و پیش‌بینی هفت‌روزه را ببینید.</p>
+
+    <!-- Search form: handled by script.js without reloading the page -->
+    <form id="search-form" class="search-form" autocomplete="off">
+      <label class="visually-hidden" for="city-input">نام شهر</label>
+      <input id="city-input" class="search-form__input" type="text" placeholder="نام شهر...">
+      <button id="search-btn" class="search-form__button" type="submit">جست‌وجو</button>
+    </form>
+
+    <!-- Buttons for the last five viewed cities (filled by script.js) -->
+    <section id="recent-cities" class="recent-cities" aria-label="شهرهای اخیر" hidden></section>
+
+    <!-- Every message (empty query, no result, errors, cache notices) is shown here -->
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <!-- City selection list (filled by script.js when a search returns several results) -->
+    <section id="city-list" class="city-list" aria-label="نتایج جست‌وجو" hidden></section>
+
+    <!-- Main weather card: script.js toggles the "current-weather--night" class for night colors -->
+    <section id="current-weather" class="current-weather" aria-label="آب‌وهوای فعلی" hidden>
+      <header class="current-weather__header">
+        <h2 id="cw-city" class="current-weather__city"></h2>
+        <button id="unit-toggle" class="unit-toggle" type="button" hidden></button>
+      </header>
+      <div class="current-weather__body">
+        <svg id="cw-icon" class="current-weather__icon" aria-hidden="true"><use href="#icon-partly-cloudy"></use></svg>
+        <p id="cw-description" class="current-weather__description"></p>
+        <p class="current-weather__temperature">
+          <span id="cw-temperature"></span><span id="cw-temperature-unit" class="current-weather__unit"></span>
+        </p>
+        <p class="current-weather__feels-like">احساس‌مثل <span id="cw-feels-like"></span></p>
+        <dl class="current-weather__details">
+          <div class="current-weather__detail"><dt>رطوبت</dt><dd id="cw-humidity"></dd></div>
+          <div class="current-weather__detail"><dt>باد</dt><dd id="cw-wind"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Seven-day forecast: one card per day (filled by script.js) -->
+    <section id="forecast" class="forecast" aria-label="پیش‌بینی هفت‌روزه" hidden></section>
+  </main>
+
+  <!-- Weather icon sprite: each symbol is referenced by id from script.js -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-clear" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#f6c344"/><g stroke="#f6c344" stroke-width="4" stroke-linecap="round"><line x1="51.0" y1="32.0" x2="58.0" y2="32.0"/><line x1="45.4" y1="45.4" x2="50.4" y2="50.4"/><line x1="32.0" y1="51.0" x2="32.0" y2="58.0"/><line x1="18.6" y1="45.4" x2="13.6" y2="50.4"/><line x1="13.0" y1="32.0" x2="6.0" y2="32.0"/><line x1="18.6" y1="18.6" x2="13.6" y2="13.6"/><line x1="32.0" y1="13.0" x2="32.0" y2="6.0"/><line x1="45.4" y1="18.6" x2="50.4" y2="13.6"/></g></symbol>
+    <symbol id="icon-partly-cloudy" viewBox="0 0 64 64"><circle cx="22" cy="22" r="10" fill="#f6c344"/><g fill="#b9c4cf"><ellipse cx="38" cy="42" rx="20" ry="10"/><circle cx="30" cy="33" r="9"/><circle cx="46" cy="32" r="10"/></g></symbol>
+    <symbol id="icon-cloudy" viewBox="0 0 64 64"><g fill="#9aa7b4"><ellipse cx="28" cy="41" rx="22" ry="11"/><circle cx="19" cy="31" r="10"/><circle cx="37" cy="30" r="11"/></g><g fill="#c1cad3"><ellipse cx="38" cy="44" rx="18" ry="9"/><circle cx="31" cy="36" r="8"/><circle cx="45" cy="35" r="9"/></g></symbol>
+    <symbol id="icon-fog" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="27" rx="19" ry="10"/><circle cx="24" cy="19" r="9"/><circle cx="40" cy="18" r="10"/></g><g stroke="#8e9aa6" stroke-width="4" stroke-linecap="round"><line x1="10" y1="42" x2="54" y2="42"/><line x1="16" y1="50" x2="48" y2="50"/><line x1="22" y1="58" x2="42" y2="58"/></g></symbol>
+    <symbol id="icon-drizzle" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="32" rx="20" ry="10"/><circle cx="24" cy="23" r="9"/><circle cx="40" cy="22" r="10"/></g><g stroke="#4aa3df" stroke-width="3" stroke-linecap="round"><line x1="22" y1="46" x2="22" y2="50"/><line x1="32" y1="46" x2="32" y2="50"/><line x1="42" y1="46" x2="42" y2="50"/><line x1="27" y1="54" x2="27" y2="58"/><line x1="37" y1="54" x2="37" y2="58"/></g></symbol>
+    <symbol id="icon-rain" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="30" rx="20" ry="10"/><circle cx="24" cy="21" r="9"/><circle cx="40" cy="20" r="10"/></g><g stroke="#4aa3df" stroke-width="4" stroke-linecap="round"><line x1="21" y1="44" x2="21" y2="52"/><line x1="32" y1="44" x2="32" y2="52"/><line x1="43" y1="44" x2="43" y2="52"/><line x1="26" y1="54" x2="26" y2="60"/><line x1="38" y1="54" x2="38" y2="60"/></g></symbol>
+    <symbol id="icon-snow" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="30" rx="20" ry="10"/><circle cx="24" cy="21" r="9"/><circle cx="40" cy="20" r="10"/></g><g fill="#7fc8f5"><circle cx="21" cy="46" r="2.5"/><circle cx="32" cy="50" r="2.5"/><circle cx="43" cy="46" r="2.5"/><circle cx="26" cy="57" r="2.5"/><circle cx="38" cy="57" r="2.5"/></g></symbol>
+    <symbol id="icon-showers-rain" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="28" rx="20" ry="10"/><circle cx="24" cy="19" r="9"/><circle cx="40" cy="18" r="10"/></g><g stroke="#4aa3df" stroke-width="4" stroke-linecap="round"><line x1="17" y1="42" x2="17" y2="50"/><line x1="27" y1="42" x2="27" y2="50"/><line x1="37" y1="42" x2="37" y2="50"/><line x1="47" y1="42" x2="47" y2="50"/><line x1="22" y1="53" x2="22" y2="60"/><line x1="32" y1="53" x2="32" y2="60"/><line x1="42" y1="53" x2="42" y2="60"/></g></symbol>
+    <symbol id="icon-showers-snow" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="28" rx="20" ry="10"/><circle cx="24" cy="19" r="9"/><circle cx="40" cy="18" r="10"/></g><g fill="#7fc8f5"><circle cx="17" cy="46" r="2.5"/><circle cx="27" cy="46" r="2.5"/><circle cx="37" cy="48" r="2.5"/><circle cx="47" cy="46" r="2.5"/><circle cx="22" cy="57" r="2.5"/><circle cx="32" cy="58" r="2.5"/><circle cx="42" cy="57" r="2.5"/></g></symbol>
+    <symbol id="icon-thunderstorm" viewBox="0 0 64 64"><g fill="#b9c4cf"><ellipse cx="32" cy="28" rx="20" ry="10"/><circle cx="24" cy="19" r="9"/><circle cx="40" cy="18" r="10"/></g><g stroke="#4aa3df" stroke-width="4" stroke-linecap="round"><line x1="18" y1="44" x2="18" y2="50"/><line x1="46" y1="44" x2="46" y2="50"/><line x1="26" y1="56" x2="26" y2="61"/><line x1="38" y1="56" x2="38" y2="61"/></g><path d="M34 40 L26 52 H33 L29 63 L41 48 H33 L38 40 Z" fill="#f6c344"/></symbol>
+    <symbol id="icon-unknown" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#8e9aa6" stroke-width="4"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="bold" fill="#8e9aa6">?</text></symbol>
+  </svg>
+</body>
+</html>
