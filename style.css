@@ -1,0 +1,345 @@
+/* Base styles: light theme, Persian font, flat white cards with a sky-blue accent */
+
+:root {
+  --page-bg: #eaf3fb;
+  --card-bg: #ffffff;
+  --card-border: #d5e1ec;
+  --text: #1f2d3a;
+  --text-muted: #5b6b7a;
+  --accent: #2e8fd6;
+  --accent-hover: #2478b8;
+  --accent-contrast: #ffffff;
+  --card-radius: 10px;
+  --font: "Vazirmatn", "Vazir", "Noto Sans Arabic", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.7;
+}
+
+/* The icon sprite is only a definition source and must not take up space */
+.icon-sprite {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page {
+  width: min(100% - 32px, 960px);
+  margin-inline: auto;
+  padding-block: 24px 48px;
+}
+
+.page__title {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.page__subtitle {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Search form */
+.search-form {
+  display: flex;
+  gap: 8px;
+}
+
+.search-form__input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.search-form__input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.search-form__button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-form__button:hover {
+  background: var(--accent-hover);
+}
+
+.search-form__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Message area: one element, three states */
+.message {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--card-radius);
+  font-size: 0.95rem;
+}
+
+.message:empty {
+  display: none;
+}
+
+.message--info {
+  background: #e3f1fc;
+  color: #1d5f8f;
+}
+
+.message--error {
+  background: #fde8e8;
+  color: #a12626;
+}
+
+.message--warning {
+  background: #fff4d6;
+  color: #7a5a00;
+}
+
+/* Shared card look: white, slightly rounded, thin border, no shadow */
+.current-weather,
+.forecast__day,
+.city-list__item,
+.recent-cities__button {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
+
+/* Main weather card */
+.current-weather {
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.current-weather__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.current-weather__city {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.current-weather__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 8px;
+}
+
+.current-weather__icon {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.current-weather__description {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.current-weather__temperature {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.current-weather__unit {
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.current-weather__feels-like {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.current-weather__details {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+
+.current-weather__detail dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.current-weather__detail dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* Unit toggle button in the card header */
+.unit-toggle {
+  padding: 6px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unit-toggle:hover {
+  background: #f3f8fc;
+}
+
+/* City selection list */
+.city-list {
+  margin-top: 16px;
+  padding: 8px;
+}
+
+.city-list__item {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.city-list__item:first-child {
+  margin-top: 0;
+}
+
+.city-list__item:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.city-list__item small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Seven-day forecast */
+.forecast__day {
+  padding: 12px;
+  text-align: center;
+}
+
+.forecast__day-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.forecast__day-icon {
+  width: 48px;
+  height: 48px;
+  margin-block: 4px;
+}
+
+.forecast__day-temps {
+  margin: 0;
+  font-weight: 700;
+}
+
+.forecast__day-temps small {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.forecast__day-rain {
+  margin: 4px 0 0;
+  color: #2a7fc0;
+  font-size: 0.85rem;
+}
+
+/* Recent cities */
+.recent-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.recent-cities__button {
+  padding: 6px 14px;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recent-cities__button:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Day and night looks of the main card; only this class is switched by JavaScript */
+.current-weather {
+  background: linear-gradient(135deg, #9fd0f5 0%, #e3f1fc 60%, #ffffff 100%);
+}
+
+.current-weather--night {
+  background: linear-gradient(135deg, #0f2247 0%, #1d3a6e 55%, #4a6ea8 100%);
+  border-color: #2b4a80;
+  color: #f4f7fd;
+}
+
+.current-weather--night .current-weather__feels-like,
+.current-weather--night .current-weather__detail dt {
+  color: #c4d3ec;
+}
+
+.current-weather--night .unit-toggle {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #5b7bb4;
+  color: #dbe7fb;
+}
