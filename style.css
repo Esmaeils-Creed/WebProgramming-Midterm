@@ -343,3 +343,50 @@ body {
   border-color: #5b7bb4;
   color: #dbe7fb;
 }
+
+/* Responsive layout: seven cards in one row on wide screens, stacked below 600px */
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.forecast__day {
+  min-width: 0;
+}
+
+.city-list__item,
+.recent-cities__button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .page {
+    width: min(100% - 24px, 960px);
+    padding-block: 16px 32px;
+  }
+
+  .forecast {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .current-weather {
+    padding: 16px;
+  }
+
+  .current-weather__body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .current-weather__details {
+    gap: 24px;
+  }
+}
