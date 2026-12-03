@@ -172,6 +172,56 @@ function initSearchForm() {
 }
 
 
+/* City selection: one result goes straight to the weather, several results are listed */
+function handleSearchResults(results) {
+  if (results.length === 0) {
+    showMessage(MESSAGES.noCity, "info");
+    return;
+  }
+  if (results.length === 1) {
+    showWeather(results[0]);
+    return;
+  }
+  renderCityList(results);
+}
+
+// Builds a button for each result showing its name, province and country
+function renderCityList(results) {
+  const list = $("city-list");
+  list.replaceChildren();
+
+  results.forEach((place) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "city-list__item";
+
+    const name = document.createElement("span");
+    name.textContent = place.name;
+    button.appendChild(name);
+
+    const region = [place.admin1, place.country].filter(Boolean).join("، ");
+    if (region) {
+      const details = document.createElement("small");
+      details.textContent = region;
+      button.appendChild(details);
+    }
+
+    button.addEventListener("click", () => {
+      list.hidden = true;
+      showWeather(place);
+    });
+    list.appendChild(button);
+  });
+
+  list.hidden = false;
+}
+
+// Weather for a chosen city (cache handling and rendering follow in the next steps)
+async function showWeather(place) {
+  const data = await getForecast(place.latitude, place.longitude);
+  renderWeather(data, place);
+}
+
 // Starts the page once the DOM is ready
 function init() {
   initSearchForm();
