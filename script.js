@@ -216,10 +216,59 @@ function renderCityList(results) {
   list.hidden = false;
 }
 
-// Weather for a chosen city (cache handling and rendering follow in the next steps)
+/* Weather for a chosen city: fresh cache is used directly, older cache is shown while refreshed */
 async function showWeather(place) {
-  const data = await getForecast(place.latitude, place.longitude);
-  renderWeather(data, place);
+  const key = cacheKey(place.latitude, place.longitude);
+  const entry = readCache(key);
+  clearMessage();
+
+  if (isCacheFresh(entry)) {
+    renderWeather(entry.data, place);
+    return;
+  }
+
+  if (entry) {
+    const minutes = Math.round((Date.now() - entry.fetchedAt) / 60000);
+    renderWeather(entry.data, place);
+    showMessage(MESSAGES.fromCache.replace("{minutes}", formatNumber(minutes)), "warning");
+  }
+
+  setLoading(true);
+  try {
+    const data = await getForecast(place.latitude, place.longitude);
+    writeCache(key, data);
+    clearMessage();
+    renderWeather(data, place);
+  } catch (error) {
+    if (entry) {
+      // The refresh failed, so the data on screen is old
+      showMessage(MESSAGES.staleData, "warning");
+    } else {
+      $("current-weather").hidden = true;
+      $("forecast").hidden = true;
+      showMessage(MESSAGES.networkError, "error");
+    }
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* Current weather card */
+function renderCurrentWeather(current, units, place) {
+  $("cw-city").textContent = place.country ? place.name + "، " + place.country : place.name;
+  const info = getWeatherInfo(current.weather_code);
+  $("cw-icon").firstElementChild.setAttribute("href", "#" + info.icon);
+  $("cw-description").textContent = info.label;
+  $("cw-temperature").textContent = formatNumber(current.temperature_2m);
+  $("cw-temperature-unit").textContent = units.temperature_2m;
+  $("cw-feels-like").textContent =
+    formatNumber(current.apparent_temperature) + " " + units.apparent_temperature;
+  $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + " " + units.relative_humidity_2m;
+  $("cw-wind").textContent = formatNumber(current.wind_speed_10m) + " " + units.wind_speed_10m;
+
+  // Day or night look: only this class is switched, the colors live in style.css
+  $("current-weather").classList.toggle("current-weather--night", current.is_day === 0);
+  $("current-weather").hidden = false;
 }
 
 // Starts the page once the DOM is ready
