@@ -123,3 +123,58 @@ function writeCache(key, data) {
 function isCacheFresh(entry, now = Date.now()) {
   return Boolean(entry) && typeof entry.fetchedAt === "number" && now - entry.fetchedAt < CACHE_TTL;
 }
+
+/* DOM helpers */
+const $ = (id) => document.getElementById(id);
+
+// Shows a message in the message area; type is "info", "error" or "warning"
+function showMessage(text, type) {
+  const el = $("message");
+  el.textContent = text;
+  el.className = "message message--" + type;
+}
+
+// Clears the message area
+function clearMessage() {
+  const el = $("message");
+  el.textContent = "";
+  el.className = "message";
+}
+
+// Sets the loading state: the search button is disabled while a request is running
+function setLoading(isLoading) {
+  $("search-btn").disabled = isLoading;
+}
+
+/* Search form: the page never reloads */
+function initSearchForm() {
+  $("search-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const query = $("city-input").value.trim();
+    clearMessage();
+    $("city-list").hidden = true;
+
+    if (query === "") {
+      showMessage(MESSAGES.emptyQuery, "info");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const results = await searchCity(query);
+      handleSearchResults(results);
+    } catch (error) {
+      showMessage(MESSAGES.networkError, "error");
+    } finally {
+      setLoading(false);
+    }
+  });
+}
+
+
+// Starts the page once the DOM is ready
+function init() {
+  initSearchForm();
+}
+
+init();
