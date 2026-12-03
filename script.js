@@ -90,3 +90,36 @@ async function getForecast(latitude, longitude) {
     : FORECAST_URL.replace("{lat}", latitude).replace("{lon}", longitude);
   return fetchJson(url);
 }
+
+/* Cache of forecast responses in localStorage, keyed by coordinates */
+const CACHE_TTL = 30 * 60 * 1000;
+const CACHE_PREFIX = "weather:";
+
+// Builds the cache key from coordinates so that different spellings of a city share one entry
+function cacheKey(latitude, longitude) {
+  return CACHE_PREFIX + latitude + ":" + longitude;
+}
+
+// Reads a cache entry; returns null when it is missing or unreadable
+function readCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Stores a forecast response together with the time it was received
+function writeCache(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ fetchedAt: Date.now(), data }));
+  } catch (error) {
+    // Storage may be full or blocked; the weather is still shown without caching
+  }
+}
+
+// Tells whether a cache entry is younger than 30 minutes
+function isCacheFresh(entry, now = Date.now()) {
+  return Boolean(entry) && typeof entry.fetchedAt === "number" && now - entry.fetchedAt < CACHE_TTL;
+}
