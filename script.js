@@ -48,3 +48,45 @@ function formatNumber(value) {
 function weekdayName(dateString) {
   return new Date(dateString).toLocaleDateString("fa-IR", { weekday: "long" });
 }
+
+/* API addresses. The offline fixtures are used until the final review switches to the live service. */
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search?name={name}&count=5&language=fa";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7";
+const USE_OFFLINE_FIXTURES = true;
+const FIXTURE_SEARCH = "data/search.json";
+const FIXTURE_FORECAST = "data/forecast.json";
+
+// All texts shown in the message area
+const MESSAGES = Object.freeze({
+  emptyQuery: "لطفاً نام شهر را وارد کنید.",
+  noCity: "شهری با این نام پیدا نشد.",
+  networkError: "ارتباط با سرویس آب‌وهوا برقرار نشد. لطفاً دوباره تلاش کنید.",
+  staleData: "داده‌های قدیمی",
+  fromCache: "این داده‌ها از حافظهٔ مرورگر و {minutes} دقیقه پیش آمده‌اند."
+});
+
+// Fetches a JSON response and throws when the request fails or the status is not OK
+async function fetchJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("Request failed with status " + response.status);
+  }
+  return response.json();
+}
+
+// Searches for a city by name and returns its results (an empty array when nothing is found)
+async function searchCity(name) {
+  const url = USE_OFFLINE_FIXTURES
+    ? FIXTURE_SEARCH
+    : GEOCODING_URL.replace("{name}", encodeURIComponent(name));
+  const data = await fetchJson(url);
+  return data.results || [];
+}
+
+// Returns the current weather and seven-day forecast for a location
+async function getForecast(latitude, longitude) {
+  const url = USE_OFFLINE_FIXTURES
+    ? FIXTURE_FORECAST
+    : FORECAST_URL.replace("{lat}", latitude).replace("{lon}", longitude);
+  return fetchJson(url);
+}
