@@ -88,7 +88,7 @@ function weekdayName(dateString) {
 }
 
 /* API addresses of the live Open-Meteo service */
-const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search?name={name}&count=5&language=fa";
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search?name={name}&count=5&language={language}";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7";
 const USE_OFFLINE_FIXTURES = false;
 const FIXTURE_SEARCH = "data/search.json";
@@ -211,13 +211,24 @@ async function fetchJson(url) {
   return response.json();
 }
 
-// Searches for a city by name and returns its results (an empty array when nothing is found)
-async function searchCity(name) {
+// Requests the cities matching a name in one language (an empty array when nothing is found)
+async function requestCities(name, languageCode) {
   const url = USE_OFFLINE_FIXTURES
     ? FIXTURE_SEARCH
-    : GEOCODING_URL.replace("{name}", encodeURIComponent(name));
+    : GEOCODING_URL.replace("{name}", encodeURIComponent(name)).replace("{language}", languageCode);
   const data = await fetchJson(url);
   return data.results || [];
+}
+
+// Searches for a city by name and returns its results in the current language.
+// The service only matches names in the requested language, so an English search that finds
+// nothing is retried in Persian to accept Persian input as well.
+async function searchCity(name) {
+  const results = await requestCities(name, language);
+  if (results.length > 0 || language !== "en") {
+    return results.map((place) => ({ ...place, language }));
+  }
+  return (await requestCities(name, "fa")).map((place) => ({ ...place, language: "fa" }));
 }
 
 // Returns the current weather and seven-day forecast for a location
@@ -316,7 +327,7 @@ function handleSearchResults(results) {
     return;
   }
   if (results.length === 1) {
-    showWeather(results[0]);
+    showWeather(localizePlace(results[0]));
     return;
   }
   renderCityList(results);
@@ -345,7 +356,7 @@ function renderCityList(results) {
 
     button.addEventListener("click", () => {
       list.hidden = true;
-      showWeather(place);
+      showWeather(localizePlace(place));
     });
     list.appendChild(button);
   });
@@ -403,13 +414,24 @@ function getRecentCities() {
   }
 }
 
+// Returns a place with its name, province and country in the current language.
+// A city remembers the names it was saved with in each language.
+function localizePlace(place) {
+  const names = place.names || { [place.language || language]: { name: place.name, country: place.country, admin1: place.admin1 } };
+  const current = names[language] || names.fa || Object.values(names)[0];
+  return { ...current, latitude: place.latitude, longitude: place.longitude, names };
+}
+
 // Moves a city to the front of the recent list, keeping at most five entries
 function addRecentCity(place) {
+  const saved = getRecentCities().find(
+    (city) => city.latitude === place.latitude && city.longitude === place.longitude
+  );
+  const names = { ...(saved ? saved.names : {}), [language]: { name: place.name, country: place.country, admin1: place.admin1 } };
   const others = getRecentCities().filter(
     (city) => city.latitude !== place.latitude || city.longitude !== place.longitude
   );
-  const recent = [{ name: place.name, country: place.country, admin1: place.admin1,
-    latitude: place.latitude, longitude: place.longitude }, ...others].slice(0, RECENT_LIMIT);
+  const recent = [{ names, latitude: place.latitude, longitude: place.longitude }, ...others].slice(0, RECENT_LIMIT);
   try {
     localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recent));
   } catch (error) {
@@ -428,9 +450,9 @@ function renderRecentCities() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "recent-cities__button";
-    button.textContent = city.name;
+    button.textContent = localizePlace(city).name;
     // The city is already known, so its weather is loaded without a new search
-    button.addEventListener("click", () => showWeather(city));
+    button.addEventListener("click", () => showWeather(localizePlace(city)));
     container.appendChild(button);
   });
 
