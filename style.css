@@ -302,6 +302,11 @@ body {
   white-space: nowrap;
 }
 
+/* The percentage sits under the "chance of rain" label */
+.forecast__day-rain span {
+  display: block;
+}
+
 /* Recent cities */
 .recent-cities {
   display: flex;

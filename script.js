@@ -22,11 +22,11 @@ const WEATHER_CODES = Object.freeze({
   73: { label: "برف", icon: "icon-snow" },
   75: { label: "برف", icon: "icon-snow" },
   77: { label: "برف", icon: "icon-snow" },
-  80: { label: "رگه‌باران", icon: "icon-showers-rain" },
-  81: { label: "رگه‌باران", icon: "icon-showers-rain" },
-  82: { label: "رگه‌باران", icon: "icon-showers-rain" },
-  85: { label: "رگه‌برف", icon: "icon-showers-snow" },
-  86: { label: "رگه‌برف", icon: "icon-showers-snow" },
+  80: { label: "رگبار باران", icon: "icon-showers-rain" },
+  81: { label: "رگبار باران", icon: "icon-showers-rain" },
+  82: { label: "رگبار باران", icon: "icon-showers-rain" },
+  85: { label: "رگبار برف", icon: "icon-showers-snow" },
+  86: { label: "رگبار برف", icon: "icon-showers-snow" },
   95: { label: "رعد و برق", icon: "icon-thunderstorm" },
   96: { label: "رعد و برق", icon: "icon-thunderstorm" },
   99: { label: "رعد و برق", icon: "icon-thunderstorm" }
@@ -68,8 +68,8 @@ function toggleUnit() {
 // Converts a Celsius value when Fahrenheit is selected and returns its unit label
 function convertTemperature(celsius) {
   return temperatureUnit === "F"
-    ? { value: toFahrenheit(celsius), unit: "°F" }
-    : { value: celsius, unit: "°C" };
+    ? { value: toFahrenheit(celsius), unit: "فارنهایت" }
+    : { value: celsius, unit: "سانتی گراد" };
 }
 
 // Returns the Persian weekday name for a YYYY-MM-DD date string
@@ -339,11 +339,11 @@ function renderCurrentWeather(current, units, place) {
   $("cw-description").textContent = info.label;
   const temperature = convertTemperature(current.temperature_2m);
   const feelsLike = convertTemperature(current.apparent_temperature);
-  $("cw-temperature").textContent = formatNumber(temperature.value);
+  $("cw-temperature").textContent = formatNumber(temperature.value) + "°";
   $("cw-temperature-unit").textContent = temperature.unit;
-  $("cw-feels-like").textContent = formatNumber(feelsLike.value) + " " + feelsLike.unit;
-  $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + " " + units.relative_humidity_2m;
-  $("cw-wind").textContent = formatNumber(current.wind_speed_10m) + " " + units.wind_speed_10m;
+  $("cw-feels-like").textContent = formatNumber(feelsLike.value) + "° " + feelsLike.unit;
+  $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + "٪";
+  $("cw-wind").textContent = formatNumber(current.wind_speed_10m) + " کیلومتر بر ساعت";
 
   // Day or night look: only this class is switched, the colors live in style.css
   $("current-weather").classList.toggle("current-weather--night", current.is_day === 0);
@@ -382,7 +382,10 @@ function renderForecast(daily) {
 
     const rain = document.createElement("p");
     rain.className = "forecast__day-rain";
-    rain.textContent = "بارش " + formatNumber(daily.precipitation_probability_max[index]) + "٪";
+    rain.textContent = "احتمال بارش";
+    const percent = document.createElement("span");
+    percent.textContent = formatNumber(daily.precipitation_probability_max[index]) + "٪";
+    rain.appendChild(percent);
 
     card.append(name, icon, temps, rain);
     container.appendChild(card);
@@ -404,8 +407,8 @@ function renderWeather(data, place) {
 
 // Labels the toggle with the unit it will switch to
 function updateUnitToggle() {
-  $("unit-toggle").textContent = temperatureUnit === "C" ? "°F" : "°C";
-  $("unit-toggle").setAttribute("aria-label", temperatureUnit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس");
+  $("unit-toggle").textContent = temperatureUnit === "C" ? "فارنهایت" : "سانتی گراد";
+  $("unit-toggle").setAttribute("aria-label", temperatureUnit === "C" ? "نمایش دما به فارنهایت" : "نمایش دما به سانتی گراد");
 }
 
 // Starts the page once the DOM is ready
