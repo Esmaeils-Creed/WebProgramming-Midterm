@@ -36,7 +36,7 @@ const UNKNOWN_WEATHER = Object.freeze({ label: "نامشخص", icon: "icon-unkno
 
 // Returns the Persian label and icon id for a weather code, or the "unknown" entry
 function getWeatherInfo(code) {
-  return WEATHER_CODES[code] || UNKNOWN_WEATHER;
+  return typeof code === "number" && WEATHER_CODES[code] ? WEATHER_CODES[code] : UNKNOWN_WEATHER;
 }
 
 // Formats a number with Persian digits and at most one decimal place
@@ -416,4 +416,23 @@ function init() {
   $("unit-toggle").addEventListener("click", toggleUnit);
 }
 
-init();
+// In the browser the page is started here; under Node (unit tests) the pure functions are exported instead
+if (typeof module === "object" && module.exports) {
+  module.exports = {
+    WEATHER_CODES,
+    UNKNOWN_WEATHER,
+    getWeatherInfo,
+    formatNumber,
+    toFahrenheit,
+    weekdayName,
+    convertTemperature,
+    loadUnit,
+    cacheKey,
+    isCacheFresh,
+    CACHE_TTL,
+    getRecentCities,
+    addRecentCity
+  };
+} else {
+  init();
+}
