@@ -273,7 +273,8 @@ body {
   padding: 10px 14px;
   color: var(--text);
   font: inherit;
-  text-align: right;
+  /* "start" follows the page direction: right in Persian, left in English */
+  text-align: start;
   cursor: pointer;
 }
 
