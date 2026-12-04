@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>آب‌وهوای شهر من</title>
+  <title data-i18n="title">آب‌وهوای شهر من</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
@@ -12,27 +12,27 @@
 </head>
 <body>
   <main class="page">
-    <h1 class="page__title">آب‌وهوای شهر من</h1>
-    <p class="page__subtitle">نام شهر را وارد کنید تا آب‌وهوای فعلی و پیش‌بینی هفت‌روزه را ببینید.</p>
+    <h1 class="page__title" data-i18n="title">آب‌وهوای شهر من</h1>
+    <p class="page__subtitle" data-i18n="subtitle">نام شهر را وارد کنید تا آب‌وهوای فعلی و پیش‌بینی هفت‌روزه را ببینید.</p>
 
     <!-- Search form: handled by script.js without reloading the page -->
     <form id="search-form" class="search-form" autocomplete="off">
-      <label class="visually-hidden" for="city-input">نام شهر</label>
-      <input id="city-input" class="search-form__input" type="text" placeholder="نام شهر...">
-      <button id="search-btn" class="search-form__button" type="submit">جست‌وجو</button>
+      <label class="visually-hidden" for="city-input" data-i18n="cityLabel">نام شهر</label>
+      <input id="city-input" class="search-form__input" type="text" placeholder="نام شهر..." data-i18n-placeholder="cityPlaceholder">
+      <button id="search-btn" class="search-form__button" type="submit" data-i18n="search">جست‌وجو</button>
     </form>
 
     <!-- Buttons for the last five viewed cities (filled by script.js) -->
-    <section id="recent-cities" class="recent-cities" aria-label="شهرهای اخیر" hidden></section>
+    <section id="recent-cities" class="recent-cities" aria-label="شهرهای اخیر" data-i18n-aria-label="recentCities" hidden></section>
 
     <!-- Every message (empty query, no result, errors, cache notices) is shown here -->
     <p id="message" class="message" role="status" aria-live="polite"></p>
 
     <!-- City selection list (filled by script.js when a search returns several results) -->
-    <section id="city-list" class="city-list" aria-label="نتایج جست‌وجو" hidden></section>
+    <section id="city-list" class="city-list" aria-label="نتایج جست‌وجو" data-i18n-aria-label="searchResults" hidden></section>
 
     <!-- Main weather card: script.js toggles the "current-weather--night" class for night colors -->
-    <section id="current-weather" class="current-weather" aria-label="آب‌وهوای فعلی" hidden>
+    <section id="current-weather" class="current-weather" aria-label="آب‌وهوای فعلی" data-i18n-aria-label="currentWeather" hidden>
       <header class="current-weather__header">
         <h2 id="cw-city" class="current-weather__city"></h2>
         <button id="unit-toggle" class="unit-toggle" type="button" hidden></button>
@@ -43,16 +43,16 @@
         <p class="current-weather__temperature">
           <span id="cw-temperature"></span><span id="cw-temperature-unit" class="current-weather__unit"></span>
         </p>
-        <p class="current-weather__feels-like">دمای قابل حس <span id="cw-feels-like"></span></p>
+        <p class="current-weather__feels-like"><span data-i18n="feelsLike">دمای قابل حس</span> <span id="cw-feels-like"></span></p>
         <dl class="current-weather__details">
-          <div class="current-weather__detail"><dt>رطوبت</dt><dd id="cw-humidity"></dd></div>
-          <div class="current-weather__detail"><dt>باد</dt><dd id="cw-wind"></dd></div>
+          <div class="current-weather__detail"><dt data-i18n="humidity">رطوبت</dt><dd id="cw-humidity"></dd></div>
+          <div class="current-weather__detail"><dt data-i18n="windLabel">باد</dt><dd id="cw-wind"></dd></div>
         </dl>
       </div>
     </section>
 
     <!-- Seven-day forecast: one card per day (filled by script.js) -->
-    <section id="forecast" class="forecast" aria-label="پیش‌بینی هفت‌روزه" hidden></section>
+    <section id="forecast" class="forecast" aria-label="پیش‌بینی هفت‌روزه" data-i18n-aria-label="forecast" hidden></section>
   </main>
 
   <!-- Weather icon sprite: each symbol is referenced by id from script.js -->

@@ -97,6 +97,18 @@ const FIXTURE_FORECAST = "data/forecast.json";
 // Every text of the interface, per language
 const TRANSLATIONS = Object.freeze({
   fa: {
+    title: "آب‌وهوای شهر من",
+    subtitle: "نام شهر را وارد کنید تا آب‌وهوای فعلی و پیش‌بینی هفت‌روزه را ببینید.",
+    cityLabel: "نام شهر",
+    cityPlaceholder: "نام شهر...",
+    search: "جست‌وجو",
+    recentCities: "شهرهای اخیر",
+    searchResults: "نتایج جست‌وجو",
+    currentWeather: "آب‌وهوای فعلی",
+    feelsLike: "دمای قابل حس",
+    humidity: "رطوبت",
+    windLabel: "باد",
+    forecast: "پیش‌بینی هفت‌روزه",
     today: "امروز",
     unknownWeather: "نامشخص",
     celsius: "سانتی گراد",
@@ -115,6 +127,18 @@ const TRANSLATIONS = Object.freeze({
     showCelsius: "نمایش دما به سانتی گراد"
   },
   en: {
+    title: "My City's Weather",
+    subtitle: "Enter a city name to see its current weather and the seven-day forecast.",
+    cityLabel: "City name",
+    cityPlaceholder: "City name...",
+    search: "Search",
+    recentCities: "Recent cities",
+    searchResults: "Search results",
+    currentWeather: "Current weather",
+    feelsLike: "Feels like",
+    humidity: "Humidity",
+    windLabel: "Wind",
+    forecast: "Seven-day forecast",
     today: "Today",
     unknownWeather: "Unknown",
     celsius: "Celsius",
@@ -137,6 +161,21 @@ const TRANSLATIONS = Object.freeze({
 // Returns the texts of the currently selected language
 function t(key) {
   return TRANSLATIONS[language][key];
+}
+
+// Writes the static texts of the page in the current language and sets the reading direction
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "fa" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
+  });
 }
 
 // Fills a "{name}" placeholder in a text
@@ -465,7 +504,15 @@ function updateUnitToggle() {
 }
 
 // Starts the page once the DOM is ready
+// Reads the saved language so the choice survives a page reload
+function loadLanguage() {
+  const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  language = saved === "en" ? "en" : "fa";
+}
+
 function init() {
+  loadLanguage();
+  applyLanguage();
   loadUnit();
   initSearchForm();
   renderRecentCities();
