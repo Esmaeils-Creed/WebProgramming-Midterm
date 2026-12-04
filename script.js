@@ -309,6 +309,25 @@ function addRecentCity(place) {
   return recent;
 }
 
+// Shows the recent cities as buttons under the search form
+function renderRecentCities() {
+  const container = $("recent-cities");
+  const recent = getRecentCities();
+  container.replaceChildren();
+
+  recent.forEach((city) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recent-cities__button";
+    button.textContent = city.name;
+    // The city is already known, so its weather is loaded without a new search
+    button.addEventListener("click", () => showWeather(city));
+    container.appendChild(button);
+  });
+
+  container.hidden = recent.length === 0;
+}
+
 let currentData = null;
 let currentPlace = null;
 
@@ -377,6 +396,7 @@ function renderWeather(data, place) {
   currentData = data;
   currentPlace = place;
   addRecentCity(place);
+  renderRecentCities();
   updateUnitToggle();
   renderCurrentWeather(data.current, data.current_units, place);
   renderForecast(data.daily);
@@ -392,6 +412,7 @@ function updateUnitToggle() {
 function init() {
   loadUnit();
   initSearchForm();
+  renderRecentCities();
   $("unit-toggle").addEventListener("click", toggleUnit);
 }
 
