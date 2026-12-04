@@ -77,10 +77,10 @@ function weekdayName(dateString) {
   return new Date(dateString).toLocaleDateString("fa-IR", { weekday: "long" });
 }
 
-/* API addresses. The offline fixtures are used until the final review switches to the live service. */
+/* API addresses of the live Open-Meteo service */
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search?name={name}&count=5&language=fa";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7";
-const USE_OFFLINE_FIXTURES = true;
+const USE_OFFLINE_FIXTURES = false;
 const FIXTURE_SEARCH = "data/search.json";
 const FIXTURE_FORECAST = "data/forecast.json";
 
