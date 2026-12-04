@@ -298,7 +298,8 @@ body {
 .forecast__day-rain {
   margin: 4px 0 0;
   color: #2a7fc0;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 /* Recent cities */
@@ -360,6 +361,19 @@ body {
 .recent-cities__button {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Between 600px and 760px the seven cards get less room, so their text shrinks a step */
+@media (max-width: 760px) {
+  .forecast__day {
+    padding: 8px 4px;
+    font-size: 0.85rem;
+  }
+
+  .forecast__day-icon {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 @media (max-width: 600px) {
