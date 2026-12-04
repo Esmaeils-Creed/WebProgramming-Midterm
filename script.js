@@ -1,53 +1,63 @@
 "use strict";
 
-/* Weather condition codes (WMO): one shared mapping for the main card and the forecast cards */
+/* Weather condition codes (WMO): one shared mapping for the main card and the forecast cards.
+   Each entry has one icon and a description per language. */
 const WEATHER_CODES = Object.freeze({
-  0: { label: "صاف", icon: "icon-clear" },
-  1: { label: "کمی ابری", icon: "icon-partly-cloudy" },
-  2: { label: "کمی ابری", icon: "icon-partly-cloudy" },
-  3: { label: "ابری", icon: "icon-cloudy" },
-  45: { label: "مه", icon: "icon-fog" },
-  48: { label: "مه", icon: "icon-fog" },
-  51: { label: "نم‌نم باران", icon: "icon-drizzle" },
-  53: { label: "نم‌نم باران", icon: "icon-drizzle" },
-  55: { label: "نم‌نم باران", icon: "icon-drizzle" },
-  56: { label: "نم‌نم باران", icon: "icon-drizzle" },
-  57: { label: "نم‌نم باران", icon: "icon-drizzle" },
-  61: { label: "باران", icon: "icon-rain" },
-  63: { label: "باران", icon: "icon-rain" },
-  65: { label: "باران", icon: "icon-rain" },
-  66: { label: "باران", icon: "icon-rain" },
-  67: { label: "باران", icon: "icon-rain" },
-  71: { label: "برف", icon: "icon-snow" },
-  73: { label: "برف", icon: "icon-snow" },
-  75: { label: "برف", icon: "icon-snow" },
-  77: { label: "برف", icon: "icon-snow" },
-  80: { label: "رگبار باران", icon: "icon-showers-rain" },
-  81: { label: "رگبار باران", icon: "icon-showers-rain" },
-  82: { label: "رگبار باران", icon: "icon-showers-rain" },
-  85: { label: "رگبار برف", icon: "icon-showers-snow" },
-  86: { label: "رگبار برف", icon: "icon-showers-snow" },
-  95: { label: "رعد و برق", icon: "icon-thunderstorm" },
-  96: { label: "رعد و برق", icon: "icon-thunderstorm" },
-  99: { label: "رعد و برق", icon: "icon-thunderstorm" }
+  0: { icon: "icon-clear", fa: "صاف", en: "Clear" },
+  1: { icon: "icon-partly-cloudy", fa: "کمی ابری", en: "Partly cloudy" },
+  2: { icon: "icon-partly-cloudy", fa: "کمی ابری", en: "Partly cloudy" },
+  3: { icon: "icon-cloudy", fa: "ابری", en: "Cloudy" },
+  45: { icon: "icon-fog", fa: "مه", en: "Fog" },
+  48: { icon: "icon-fog", fa: "مه", en: "Fog" },
+  51: { icon: "icon-drizzle", fa: "نم‌نم باران", en: "Drizzle" },
+  53: { icon: "icon-drizzle", fa: "نم‌نم باران", en: "Drizzle" },
+  55: { icon: "icon-drizzle", fa: "نم‌نم باران", en: "Drizzle" },
+  56: { icon: "icon-drizzle", fa: "نم‌نم باران", en: "Drizzle" },
+  57: { icon: "icon-drizzle", fa: "نم‌نم باران", en: "Drizzle" },
+  61: { icon: "icon-rain", fa: "باران", en: "Rain" },
+  63: { icon: "icon-rain", fa: "باران", en: "Rain" },
+  65: { icon: "icon-rain", fa: "باران", en: "Rain" },
+  66: { icon: "icon-rain", fa: "باران", en: "Rain" },
+  67: { icon: "icon-rain", fa: "باران", en: "Rain" },
+  71: { icon: "icon-snow", fa: "برف", en: "Snow" },
+  73: { icon: "icon-snow", fa: "برف", en: "Snow" },
+  75: { icon: "icon-snow", fa: "برف", en: "Snow" },
+  77: { icon: "icon-snow", fa: "برف", en: "Snow" },
+  80: { icon: "icon-showers-rain", fa: "رگبار باران", en: "Rain showers" },
+  81: { icon: "icon-showers-rain", fa: "رگبار باران", en: "Rain showers" },
+  82: { icon: "icon-showers-rain", fa: "رگبار باران", en: "Rain showers" },
+  85: { icon: "icon-showers-snow", fa: "رگبار برف", en: "Snow showers" },
+  86: { icon: "icon-showers-snow", fa: "رگبار برف", en: "Snow showers" },
+  95: { icon: "icon-thunderstorm", fa: "رعد و برق", en: "Thunderstorm" },
+  96: { icon: "icon-thunderstorm", fa: "رعد و برق", en: "Thunderstorm" },
+  99: { icon: "icon-thunderstorm", fa: "رعد و برق", en: "Thunderstorm" }
 });
 
-const UNKNOWN_WEATHER = Object.freeze({ label: "نامشخص", icon: "icon-unknown" });
+const UNKNOWN_WEATHER = Object.freeze({ fa: "نامشخص", en: "Unknown", icon: "icon-unknown" });
 
 // Returns the Persian label and icon id for a weather code, or the "unknown" entry
 function getWeatherInfo(code) {
   return typeof code === "number" && WEATHER_CODES[code] ? WEATHER_CODES[code] : UNKNOWN_WEATHER;
 }
 
+// Returns the weather description of a code in the current language
+function weatherLabel(code) {
+  const info = getWeatherInfo(code);
+  return info[language] || t("unknownWeather");
+}
+
 // Formats a number with Persian digits and at most one decimal place
 function formatNumber(value) {
-  return Number(value).toLocaleString("fa-IR", { maximumFractionDigits: 1 });
+  return Number(value).toLocaleString(language === "fa" ? "fa-IR" : "en-US", { maximumFractionDigits: 1 });
 }
 
 // Converts Celsius to Fahrenheit with one decimal place
 function toFahrenheit(celsius) {
   return Math.round((celsius * 9 / 5 + 32) * 10) / 10;
 }
+
+const LANGUAGE_STORAGE_KEY = "language";
+let language = "fa";
 
 const UNIT_STORAGE_KEY = "unit";
 let temperatureUnit = "C";
@@ -68,13 +78,13 @@ function toggleUnit() {
 // Converts a Celsius value when Fahrenheit is selected and returns its unit label
 function convertTemperature(celsius) {
   return temperatureUnit === "F"
-    ? { value: toFahrenheit(celsius), unit: "فارنهایت" }
-    : { value: celsius, unit: "سانتی گراد" };
+    ? { value: toFahrenheit(celsius), unit: t("fahrenheit") }
+    : { value: celsius, unit: t("celsius") };
 }
 
 // Returns the Persian weekday name for a YYYY-MM-DD date string
 function weekdayName(dateString) {
-  return new Date(dateString).toLocaleDateString("fa-IR", { weekday: "long" });
+  return new Date(dateString).toLocaleDateString(language === "fa" ? "fa-IR" : "en-US", { weekday: "long" });
 }
 
 /* API addresses of the live Open-Meteo service */
@@ -84,14 +94,55 @@ const USE_OFFLINE_FIXTURES = false;
 const FIXTURE_SEARCH = "data/search.json";
 const FIXTURE_FORECAST = "data/forecast.json";
 
-// All texts shown in the message area
-const MESSAGES = Object.freeze({
-  emptyQuery: "لطفاً نام شهر را وارد کنید.",
-  noCity: "شهری با این نام پیدا نشد.",
-  networkError: "ارتباط با سرویس آب‌وهوا برقرار نشد. لطفاً دوباره تلاش کنید.",
-  staleData: "داده‌های قدیمی",
-  fromCache: "این داده‌ها از حافظهٔ مرورگر و {minutes} دقیقه پیش آمده‌اند."
+// Every text of the interface, per language
+const TRANSLATIONS = Object.freeze({
+  fa: {
+    today: "امروز",
+    unknownWeather: "نامشخص",
+    celsius: "سانتی گراد",
+    fahrenheit: "فارنهایت",
+    humidityUnit: "٪",
+    wind: "{value} کیلومتر بر ساعت",
+    rainChance: "احتمال بارش",
+    rainUnit: "٪",
+    emptyQuery: "لطفاً نام شهر را وارد کنید.",
+    noCity: "شهری با این نام پیدا نشد.",
+    networkError: "ارتباط با سرویس آب‌وهوا برقرار نشد. لطفاً دوباره تلاش کنید.",
+    staleData: "داده‌های قدیمی",
+    fromCache: "این داده‌ها از حافظهٔ مرورگر و {minutes} دقیقه پیش آمده‌اند.",
+    listSeparator: "، ",
+    showFahrenheit: "نمایش دما به فارنهایت",
+    showCelsius: "نمایش دما به سانتی گراد"
+  },
+  en: {
+    today: "Today",
+    unknownWeather: "Unknown",
+    celsius: "Celsius",
+    fahrenheit: "Fahrenheit",
+    humidityUnit: "%",
+    wind: "{value} km/h",
+    rainChance: "Chance of rain",
+    rainUnit: "%",
+    emptyQuery: "Please enter a city name.",
+    noCity: "No city was found with this name.",
+    networkError: "The weather service could not be reached. Please try again.",
+    staleData: "Outdated data",
+    fromCache: "This data came from the browser cache {minutes} minutes ago.",
+    listSeparator: ", ",
+    showFahrenheit: "Show temperature in Fahrenheit",
+    showCelsius: "Show temperature in Celsius"
+  }
 });
+
+// Returns the texts of the currently selected language
+function t(key) {
+  return TRANSLATIONS[language][key];
+}
+
+// Fills a "{name}" placeholder in a text
+function fill(text, name, value) {
+  return text.replace("{" + name + "}", value);
+}
 
 // Fetches a JSON response and throws when the request fails or the status is not OK
 async function fetchJson(url) {
@@ -183,7 +234,7 @@ function initSearchForm() {
     $("city-list").hidden = true;
 
     if (query === "") {
-      showMessage(MESSAGES.emptyQuery, "info");
+      showMessage(t("emptyQuery"), "info");
       return;
     }
 
@@ -192,7 +243,7 @@ function initSearchForm() {
       const results = await searchCity(query);
       handleSearchResults(results);
     } catch (error) {
-      showMessage(MESSAGES.networkError, "error");
+      showMessage(t("networkError"), "error");
     } finally {
       setLoading(false);
     }
@@ -203,7 +254,7 @@ function initSearchForm() {
 /* City selection: one result goes straight to the weather, several results are listed */
 function handleSearchResults(results) {
   if (results.length === 0) {
-    showMessage(MESSAGES.noCity, "info");
+    showMessage(t("noCity"), "info");
     return;
   }
   if (results.length === 1) {
@@ -227,7 +278,7 @@ function renderCityList(results) {
     name.textContent = place.name;
     button.appendChild(name);
 
-    const region = [place.admin1, place.country].filter(Boolean).join("، ");
+    const region = [place.admin1, place.country].filter(Boolean).join(t("listSeparator"));
     if (region) {
       const details = document.createElement("small");
       details.textContent = region;
@@ -258,7 +309,7 @@ async function showWeather(place) {
   if (entry) {
     const minutes = Math.round((Date.now() - entry.fetchedAt) / 60000);
     renderWeather(entry.data, place);
-    showMessage(MESSAGES.fromCache.replace("{minutes}", formatNumber(minutes)), "warning");
+    showMessage(fill(t("fromCache"), "minutes", formatNumber(minutes)), "warning");
   }
 
   setLoading(true);
@@ -270,11 +321,11 @@ async function showWeather(place) {
   } catch (error) {
     if (entry) {
       // The refresh failed, so the data on screen is old
-      showMessage(MESSAGES.staleData, "warning");
+      showMessage(t("staleData"), "warning");
     } else {
       $("current-weather").hidden = true;
       $("forecast").hidden = true;
-      showMessage(MESSAGES.networkError, "error");
+      showMessage(t("networkError"), "error");
     }
   } finally {
     setLoading(false);
@@ -333,17 +384,17 @@ let currentPlace = null;
 
 /* Current weather card */
 function renderCurrentWeather(current, units, place) {
-  $("cw-city").textContent = place.country ? place.name + "، " + place.country : place.name;
+  $("cw-city").textContent = place.country ? place.name + t("listSeparator") + place.country : place.name;
   const info = getWeatherInfo(current.weather_code);
   $("cw-icon").firstElementChild.setAttribute("href", "#" + info.icon);
-  $("cw-description").textContent = info.label;
+  $("cw-description").textContent = weatherLabel(current.weather_code);
   const temperature = convertTemperature(current.temperature_2m);
   const feelsLike = convertTemperature(current.apparent_temperature);
   $("cw-temperature").textContent = formatNumber(temperature.value) + "°";
   $("cw-temperature-unit").textContent = temperature.unit;
   $("cw-feels-like").textContent = formatNumber(feelsLike.value) + "° " + feelsLike.unit;
-  $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + "٪";
-  $("cw-wind").textContent = formatNumber(current.wind_speed_10m) + " کیلومتر بر ساعت";
+  $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + t("humidityUnit");
+  $("cw-wind").textContent = fill(t("wind"), "value", formatNumber(current.wind_speed_10m));
 
   // Day or night look: only this class is switched, the colors live in style.css
   $("current-weather").classList.toggle("current-weather--night", current.is_day === 0);
@@ -364,7 +415,7 @@ function renderForecast(daily) {
 
     const name = document.createElement("p");
     name.className = "forecast__day-name";
-    name.textContent = index === 0 ? "امروز" : weekdayName(date);
+    name.textContent = index === 0 ? t("today") : weekdayName(date);
 
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("class", "forecast__day-icon");
@@ -382,9 +433,9 @@ function renderForecast(daily) {
 
     const rain = document.createElement("p");
     rain.className = "forecast__day-rain";
-    rain.textContent = "احتمال بارش";
+    rain.textContent = t("rainChance");
     const percent = document.createElement("span");
-    percent.textContent = formatNumber(daily.precipitation_probability_max[index]) + "٪";
+    percent.textContent = formatNumber(daily.precipitation_probability_max[index]) + t("rainUnit");
     rain.appendChild(percent);
 
     card.append(name, icon, temps, rain);
@@ -407,8 +458,10 @@ function renderWeather(data, place) {
 
 // Labels the toggle with the unit it will switch to
 function updateUnitToggle() {
-  $("unit-toggle").textContent = temperatureUnit === "C" ? "فارنهایت" : "سانتی گراد";
-  $("unit-toggle").setAttribute("aria-label", temperatureUnit === "C" ? "نمایش دما به فارنهایت" : "نمایش دما به سانتی گراد");
+  $("unit-toggle").textContent = language === "fa"
+    ? (temperatureUnit === "C" ? t("fahrenheit") : t("celsius"))
+    : (temperatureUnit === "C" ? "°F" : "°C");
+  $("unit-toggle").setAttribute("aria-label", temperatureUnit === "C" ? t("showFahrenheit") : t("showCelsius"));
 }
 
 // Starts the page once the DOM is ready
