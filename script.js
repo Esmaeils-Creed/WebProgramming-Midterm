@@ -240,14 +240,7 @@ async function showWeather(place) {
     clearMessage();
     renderWeather(data, place);
   } catch (error) {
-    if (entry) {
-      // The refresh failed, so the data on screen is old
-      showMessage(MESSAGES.staleData, "warning");
-    } else {
-      $("current-weather").hidden = true;
-      $("forecast").hidden = true;
-      showMessage(MESSAGES.networkError, "error");
-    }
+    showMessage(MESSAGES.networkError, "error");
   } finally {
     setLoading(false);
   }
