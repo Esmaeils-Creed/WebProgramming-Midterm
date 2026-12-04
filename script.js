@@ -44,6 +44,11 @@ function formatNumber(value) {
   return Number(value).toLocaleString("fa-IR", { maximumFractionDigits: 1 });
 }
 
+// Converts Celsius to Fahrenheit with one decimal place
+function toFahrenheit(celsius) {
+  return Math.round((celsius * 9 / 5 + 32) * 10) / 10;
+}
+
 // Returns the Persian weekday name for a YYYY-MM-DD date string
 function weekdayName(dateString) {
   return new Date(dateString).toLocaleDateString("fa-IR", { weekday: "long" });
