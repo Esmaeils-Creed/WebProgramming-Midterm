@@ -49,6 +49,29 @@ function toFahrenheit(celsius) {
   return Math.round((celsius * 9 / 5 + 32) * 10) / 10;
 }
 
+const UNIT_STORAGE_KEY = "unit";
+let temperatureUnit = "C";
+
+// Reads the saved unit so the choice survives a page reload
+function loadUnit() {
+  const saved = localStorage.getItem(UNIT_STORAGE_KEY);
+  temperatureUnit = saved === "F" ? "F" : "C";
+}
+
+// Switches the unit, saves it and re-renders the weather that is already on screen
+function toggleUnit() {
+  temperatureUnit = temperatureUnit === "C" ? "F" : "C";
+  localStorage.setItem(UNIT_STORAGE_KEY, temperatureUnit);
+  renderWeather(currentData, currentPlace);
+}
+
+// Converts a Celsius value when Fahrenheit is selected and returns its unit label
+function convertTemperature(celsius) {
+  return temperatureUnit === "F"
+    ? { value: toFahrenheit(celsius), unit: "°F" }
+    : { value: celsius, unit: "°C" };
+}
+
 // Returns the Persian weekday name for a YYYY-MM-DD date string
 function weekdayName(dateString) {
   return new Date(dateString).toLocaleDateString("fa-IR", { weekday: "long" });
@@ -258,22 +281,27 @@ async function showWeather(place) {
   }
 }
 
+let currentData = null;
+let currentPlace = null;
+
 /* Current weather card */
 function renderCurrentWeather(current, units, place) {
   $("cw-city").textContent = place.country ? place.name + "، " + place.country : place.name;
   const info = getWeatherInfo(current.weather_code);
   $("cw-icon").firstElementChild.setAttribute("href", "#" + info.icon);
   $("cw-description").textContent = info.label;
-  $("cw-temperature").textContent = formatNumber(current.temperature_2m);
-  $("cw-temperature-unit").textContent = units.temperature_2m;
-  $("cw-feels-like").textContent =
-    formatNumber(current.apparent_temperature) + " " + units.apparent_temperature;
+  const temperature = convertTemperature(current.temperature_2m);
+  const feelsLike = convertTemperature(current.apparent_temperature);
+  $("cw-temperature").textContent = formatNumber(temperature.value);
+  $("cw-temperature-unit").textContent = temperature.unit;
+  $("cw-feels-like").textContent = formatNumber(feelsLike.value) + " " + feelsLike.unit;
   $("cw-humidity").textContent = formatNumber(current.relative_humidity_2m) + " " + units.relative_humidity_2m;
   $("cw-wind").textContent = formatNumber(current.wind_speed_10m) + " " + units.wind_speed_10m;
 
   // Day or night look: only this class is switched, the colors live in style.css
   $("current-weather").classList.toggle("current-weather--night", current.is_day === 0);
   $("current-weather").hidden = false;
+  $("unit-toggle").hidden = false;
 }
 
 /* Seven-day forecast cards: day i is at index i of every array */
@@ -300,9 +328,9 @@ function renderForecast(daily) {
 
     const temps = document.createElement("p");
     temps.className = "forecast__day-temps";
-    temps.textContent = formatNumber(daily.temperature_2m_max[index]) + "°";
+    temps.textContent = formatNumber(convertTemperature(daily.temperature_2m_max[index]).value) + "°";
     const min = document.createElement("small");
-    min.textContent = formatNumber(daily.temperature_2m_min[index]) + "°";
+    min.textContent = formatNumber(convertTemperature(daily.temperature_2m_min[index]).value) + "°";
     temps.appendChild(min);
 
     const rain = document.createElement("p");
@@ -318,13 +346,24 @@ function renderForecast(daily) {
 
 // Fills the main card and the forecast from a forecast response
 function renderWeather(data, place) {
+  currentData = data;
+  currentPlace = place;
+  updateUnitToggle();
   renderCurrentWeather(data.current, data.current_units, place);
   renderForecast(data.daily);
 }
 
+// Labels the toggle with the unit it will switch to
+function updateUnitToggle() {
+  $("unit-toggle").textContent = temperatureUnit === "C" ? "°F" : "°C";
+  $("unit-toggle").setAttribute("aria-label", temperatureUnit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس");
+}
+
 // Starts the page once the DOM is ready
 function init() {
+  loadUnit();
   initSearchForm();
+  $("unit-toggle").addEventListener("click", toggleUnit);
 }
 
 init();
