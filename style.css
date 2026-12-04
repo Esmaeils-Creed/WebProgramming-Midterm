@@ -55,10 +55,35 @@ body {
   padding-block: 24px 48px;
 }
 
+/* Top bar: the title on one side and the language button on the other */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
 .page__title {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
+}
+
+/* Language button in the top bar */
+.language-toggle {
+  padding: 6px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-toggle:hover {
+  border-color: var(--accent);
 }
 
 .page__subtitle {

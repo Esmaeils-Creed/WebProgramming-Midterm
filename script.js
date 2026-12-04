@@ -124,7 +124,8 @@ const TRANSLATIONS = Object.freeze({
     fromCache: "این داده‌ها از حافظهٔ مرورگر و {minutes} دقیقه پیش آمده‌اند.",
     listSeparator: "، ",
     showFahrenheit: "نمایش دما به فارنهایت",
-    showCelsius: "نمایش دما به سانتی گراد"
+    showCelsius: "نمایش دما به سانتی گراد",
+    switchLanguage: "تغییر زبان به انگلیسی"
   },
   en: {
     title: "My City's Weather",
@@ -154,13 +155,29 @@ const TRANSLATIONS = Object.freeze({
     fromCache: "This data came from the browser cache {minutes} minutes ago.",
     listSeparator: ", ",
     showFahrenheit: "Show temperature in Fahrenheit",
-    showCelsius: "Show temperature in Celsius"
+    showCelsius: "Show temperature in Celsius",
+    switchLanguage: "Switch language to Persian"
   }
 });
 
 // Returns the texts of the currently selected language
 function t(key) {
   return TRANSLATIONS[language][key];
+}
+
+// Switches between Persian and English, saves the choice and redraws what is on screen
+function toggleLanguage() {
+  language = language === "fa" ? "en" : "fa";
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch (error) {
+    // Storage may be blocked; the language still changes for this visit
+  }
+  applyLanguage();
+  renderRecentCities();
+  if (currentData) {
+    renderWeather(currentData, currentPlace);
+  }
 }
 
 // Writes the static texts of the page in the current language and sets the reading direction
@@ -176,6 +193,8 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
     el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
   });
+  $("language-toggle").textContent = language === "fa" ? "English" : "فارسی";
+  $("language-toggle").setAttribute("aria-label", t("switchLanguage"));
 }
 
 // Fills a "{name}" placeholder in a text
@@ -517,6 +536,7 @@ function init() {
   initSearchForm();
   renderRecentCities();
   $("unit-toggle").addEventListener("click", toggleUnit);
+  $("language-toggle").addEventListener("click", toggleLanguage);
 }
 
 // In the browser the page is started here; under Node (unit tests) the pure functions are exported instead
