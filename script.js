@@ -271,6 +271,52 @@ function renderCurrentWeather(current, units, place) {
   $("current-weather").hidden = false;
 }
 
+/* Seven-day forecast cards: day i is at index i of every array */
+function renderForecast(daily) {
+  const container = $("forecast");
+  container.replaceChildren();
+
+  daily.time.forEach((date, index) => {
+    const info = getWeatherInfo(daily.weather_code[index]);
+
+    const card = document.createElement("div");
+    card.className = "forecast__day";
+
+    const name = document.createElement("p");
+    name.className = "forecast__day-name";
+    name.textContent = index === 0 ? "امروز" : weekdayName(date);
+
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("class", "forecast__day-icon");
+    icon.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#" + info.icon);
+    icon.appendChild(use);
+
+    const temps = document.createElement("p");
+    temps.className = "forecast__day-temps";
+    temps.textContent = formatNumber(daily.temperature_2m_max[index]) + "°";
+    const min = document.createElement("small");
+    min.textContent = formatNumber(daily.temperature_2m_min[index]) + "°";
+    temps.appendChild(min);
+
+    const rain = document.createElement("p");
+    rain.className = "forecast__day-rain";
+    rain.textContent = "بارش " + formatNumber(daily.precipitation_probability_max[index]) + "٪";
+
+    card.append(name, icon, temps, rain);
+    container.appendChild(card);
+  });
+
+  container.hidden = false;
+}
+
+// Fills the main card and the forecast from a forecast response
+function renderWeather(data, place) {
+  renderCurrentWeather(data.current, data.current_units, place);
+  renderForecast(data.daily);
+}
+
 // Starts the page once the DOM is ready
 function init() {
   initSearchForm();
