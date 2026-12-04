@@ -281,6 +281,34 @@ async function showWeather(place) {
   }
 }
 
+const RECENT_STORAGE_KEY = "recent-cities";
+const RECENT_LIMIT = 5;
+
+// Returns the list of recently viewed cities, most recent first
+function getRecentCities() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_STORAGE_KEY));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+// Moves a city to the front of the recent list, keeping at most five entries
+function addRecentCity(place) {
+  const others = getRecentCities().filter(
+    (city) => city.latitude !== place.latitude || city.longitude !== place.longitude
+  );
+  const recent = [{ name: place.name, country: place.country, admin1: place.admin1,
+    latitude: place.latitude, longitude: place.longitude }, ...others].slice(0, RECENT_LIMIT);
+  try {
+    localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recent));
+  } catch (error) {
+    // Storage may be blocked; the weather still works without the recent list
+  }
+  return recent;
+}
+
 let currentData = null;
 let currentPlace = null;
 
@@ -348,6 +376,7 @@ function renderForecast(daily) {
 function renderWeather(data, place) {
   currentData = data;
   currentPlace = place;
+  addRecentCity(place);
   updateUnitToggle();
   renderCurrentWeather(data.current, data.current_units, place);
   renderForecast(data.daily);
