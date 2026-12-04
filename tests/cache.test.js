@@ -15,7 +15,8 @@ const {
   cacheKey,
   isCacheFresh,
   getRecentCities,
-  addRecentCity
+  addRecentCity,
+  localizePlace
 } = require("../script.js");
 
 const MINUTE = 60 * 1000;
@@ -45,7 +46,7 @@ test("the recent list keeps at most five cities, newest first", () => {
   ["A", "B", "C", "D", "E", "F"].forEach((name, index) => {
     addRecentCity({ name, latitude: index, longitude: index });
   });
-  assert.deepStrictEqual(getRecentCities().map((city) => city.name), ["F", "E", "D", "C", "B"]);
+  assert.deepStrictEqual(getRecentCities().map(localizePlace).map((city) => city.name), ["F", "E", "D", "C", "B"]);
 });
 
 test("viewing a city again moves it to the front without duplicating it", () => {
@@ -53,7 +54,7 @@ test("viewing a city again moves it to the front without duplicating it", () => 
   addRecentCity({ name: "A", latitude: 1, longitude: 1 });
   addRecentCity({ name: "B", latitude: 2, longitude: 2 });
   addRecentCity({ name: "A again", latitude: 1, longitude: 1 });
-  assert.deepStrictEqual(getRecentCities().map((city) => city.name), ["A again", "B"]);
+  assert.deepStrictEqual(getRecentCities().map(localizePlace).map((city) => city.name), ["A again", "B"]);
 });
 
 test("a damaged recent list is treated as empty", () => {
